@@ -1,0 +1,6 @@
+canak_uzunluk,canak_genislik,tac_uzunluk,tac_genislik,tahmin,guven_skoru
+5.1,3.5,1.4,0.2,setosa,1.0
+6.0,2.9,4.5,1.5,versicolor,0.98
+6.9,3.1,5.8,2.3,virginica,1.0
+6.3,2.8,4.9,1.6,versicolor,0.6
+5.5,3.0,3.0,1.0,versicolor,1.0
