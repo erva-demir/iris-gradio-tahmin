@@ -1,6 +1,6 @@
 """
 Iris Çiçeği Türü Tahmini — Random Forest + Gradio
-BTO 221 Bulut Bilişim ve Yapay Zekâ — Proje 18
+BGP 215 Bulut Bilişim ve Yapay Zekâ — Proje 18
 Çalıştırma:  pip install -r requirements.txt  &&  python iris_gradio.py
 (Colab not defterinin .py hâli; LMS'e yüklenecek dosya.)
 """

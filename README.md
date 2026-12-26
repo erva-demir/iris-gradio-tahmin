@@ -1,6 +1,6 @@
 # Iris Çiçeği Türü Tahmini — Random Forest + Gradio
 
-**BTO 221 Bulut Bilişim ve Yapay Zekâ — Dönem Projesi 18: Gradio ile Model Arayüzü**
+**BGP 215 Bulut Bilişim ve Yapay Zekâ — Dönem Projesi 18: Gradio ile Model Arayüzü**
 
 Google Colab'da eğitilen bir Random Forest modelini Gradio ile web arayüzüne dönüştüren proje. Kullanıcı bir çiçeğin 4 ölçüsünü girer; model çiçeğin türünü tahmin eder ve her tür için güven skorunu (olasılık çubuğu) gösterir.
 
