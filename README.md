@@ -41,12 +41,14 @@ Bir iris çiçeğinin çanak yaprak (sepal) ve taç yaprak (petal) ölçülerine
 3. **Random Forest** modeli (100 karar ağacı) eğitim verisiyle eğitilir.
 4. Model, hiç görmediği 30 test çiçeğinde değerlendirilir: precision, recall, F1 ve karışıklık matrisi hesaplanıp `outputs/` klasörüne kaydedilir.
 5. 5 farklı örnek girdi ile tahmin yapılır, sonuçlar tabloya kaydedilir.
-6. **Gradio** ile 4 kaydırıcılı bir arayüz oluşturulur. Çıktı kutusu (`gr.Label`) her türün olasılığını çubuk olarak gösterir (bonus: olasılık çubuğu).
-7. `launch(share=True)` ile herkese açık geçici bağlantı oluşturulur.
+6. **Parametre deneyi:** Model `n_estimators=1` ve `max_depth=1` ayarlarıyla yeniden eğitilir, doğruluk ve güven skorları varsayılan modelle karşılaştırılır.
+7. **Gradio** ile 4 kaydırıcılı bir arayüz oluşturulur. Çıktı kutusu (`gr.Label`) her türün olasılığını çubuk olarak gösterir (bonus: olasılık çubuğu).
+8. `launch(share=True)` ile herkese açık geçici bağlantı oluşturulur.
 
-Kodda iki ana fonksiyon vardır:
+Kodda üç fonksiyon vardır:
 - `modeli_egit(n_estimators, max_depth)` — veriyi böler, modeli eğitir, test tahminlerini döndürür.
 - `tahmin_et(...)` — 4 ölçüyü alır, her tür için olasılığı (güven skoru) döndürür. Arayüz bu fonksiyonu çağırır.
+- `parametre_deneyi()` — modeli farklı ayarlarla eğitip sonuçları karşılaştırır.
 
 Akış şeması: `docs/` klasöründe.
 
@@ -55,8 +57,8 @@ Akış şeması: `docs/` klasöründe.
 ### Google Colab ile (önerilen)
 1. https://colab.research.google.com adresine gidin → **Not defteri yükle** → `iris_gradio.ipynb` dosyasını seçin.
 2. **Çalışma zamanı → Tümünü çalıştır**.
-3. 7. hücrenin altında `Running on public URL: https://....gradio.live` bağlantısı ve arayüz görünür.
-4. 8. hücre `outputs/` klasörünü zip olarak indirir.
+3. 8. hücrenin altında `Running on public URL: https://....gradio.live` bağlantısı ve arayüz görünür.
+4. 9. hücre `outputs/` klasörünü zip olarak indirir.
 
 ### Kendi bilgisayarınızda
 ```bash
@@ -91,6 +93,16 @@ Terminalde çıkan yerel ve herkese açık bağlantıdan arayüze ulaşabilirsin
 
 **Yorum:** Model setosa türünü hatasız ayırıyor; hataların tamamı birbirine benzeyen versicolor ve virginica arasında. Sınırdaki 4. örnekte güven skorunun 0.60'a düşmesi, modelin kararsız kaldığı durumu doğru yansıtıyor. 5. örnekte ise veri setinde benzeri olmayan ölçülere rağmen modelin %100 emin görünmesi önemli bir sınırlılıktır (aşağıya bakınız).
 
+### Parametre deneyi — `outputs/parametre_deneyi.csv`
+
+| Ayar | Doğruluk | 5 örneğin ort. güveni | Sınırdaki örneğin güveni |
+|---|---|---|---|
+| Varsayılan (100 ağaç, derinlik sınırsız) | 0.900 | 0.916 | 0.600 |
+| `n_estimators=1` (tek ağaç) | 0.967 | 1.000 | 1.000 |
+| `max_depth=1` (her ağaç tek soru) | 0.967 | 0.586 | 0.505 |
+
+**Yorum:** Tek ağaçlı model test verisinde daha yüksek doğruluk aldı, ama bu onun daha iyi olduğunu göstermez: test setinde yalnızca 30 çiçek var, 1 çiçeğin daha doğru bilinmesi doğruluğu yaklaşık 3,3 puan değiştiriyor. Asıl fark güven skorlarında: tek ağaç her tahmininde %100 emin görünüyor, sınırdaki çiçekte bile. Bunun sebebi, güven skorunun ağaçların ortalamasından gelmesi; tek ağaç olunca ortalama alınacak başka görüş kalmıyor. `max_depth=1` ise tersini yapıyor: ağaçlar yalnızca tek soru sorabildiği için model türleri ayırsa da emin olamıyor (güven ~%50). Bu deney, yalnızca doğruluğa bakarak model seçmenin yanıltıcı olabileceğini gösteriyor.
+
 ## 6. Sınırlılıklar
 
 1. **Küçük veri seti:** Toplam 150 çiçek, test için yalnızca 30 örnek var. Tek bir test bölmesine dayalı sonuçlar, farklı bir bölmede birkaç puan değişebilir.
@@ -113,6 +125,7 @@ iris-gradio-tahmin/
     ├── metrik_tablosu.csv
     ├── confusion_matrix.png
     ├── ornek_tahminler.csv
+    ├── parametre_deneyi.csv
     └── arayuz.png
 ```
 
