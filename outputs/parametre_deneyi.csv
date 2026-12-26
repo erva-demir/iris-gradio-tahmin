@@ -1,0 +1,4 @@
+ayar,dogruluk,ort_guven_5_ornek,sinirdaki_ornek_guven
+"varsayılan (100 ağaç, derinlik sınırsız)",0.9,0.916,0.6
+n_estimators=1 (tek ağaç),0.967,1.0,1.0
+max_depth=1 (her ağaç tek soru),0.967,0.586,0.505
