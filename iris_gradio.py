@@ -84,6 +84,31 @@ sonuc_tablosu = pd.DataFrame(satirlar)      # satır listesini tabloya çevirir
 sonuc_tablosu.to_csv("outputs/ornek_tahminler.csv", index=False)   # tabloyu CSV kaydeder; index=False: satır numaralarını yazma
 print(sonuc_tablosu)                        # tabloyu ekranda da gösterir
 
+from sklearn.metrics import accuracy_score  # doğruluk oranını (doğru tahmin / toplam) hesaplayan fonksiyon
+
+def parametre_deneyi():                      # FONKSİYON 3: modeli farklı ayarlarla eğitip sonuçları karşılaştırır
+    """Varsayılan, n_estimators=1 ve max_depth=1 ayarlarını karşılaştırır, tabloyu CSV'ye kaydeder."""   # fonksiyonun açıklaması
+    ayarlar = {                              # denenecek ayarlar: {tabloda görünecek ad: modeli_egit'e verilecek ayar}
+        "varsayılan (100 ağaç, derinlik sınırsız)": {},                   # boş sözlük = varsayılan ayarlar
+        "n_estimators=1 (tek ağaç)": {"n_estimators": 1},                 # ormanda sadece 1 ağaç
+        "max_depth=1 (her ağaç tek soru)": {"max_depth": 1},              # her ağaç sadece 1 soru sorabilir
+    }                                        # sözlüğün sonu
+    deney_satirlari = []                     # sonuç tablosunun satırlarını toplayacağımız boş liste
+    for ad, ayar in ayarlar.items():         # her ayar için sırayla: ad = tablodaki isim, ayar = parametreler
+        m, yt, yp = modeli_egit(**ayar)      # o ayarla yeni bir model eğitir; **ayar sözlüğü parametre olarak açar
+        guvenler = m.predict_proba(ornek_girdiler).max(axis=1)   # 5 örnek için en yüksek olasılık (güven skoru)
+        deney_satirlari.append({             # bu ayar için bir tablo satırı ekler
+            "ayar": ad,                      # ayarın adı
+            "dogruluk": round(accuracy_score(yt, yp), 3),          # 30 test çiçeğindeki doğruluk
+            "ort_guven_5_ornek": round(guvenler.mean(), 3),       # 5 örnek girdinin ortalama güven skoru
+            "sinirdaki_ornek_guven": round(guvenler[3], 3),       # 4. (sınırdaki) örneğin güven skoru
+        })                                   # satırın sonu
+    tablo = pd.DataFrame(deney_satirlari)    # satır listesini tabloya çevirir
+    tablo.to_csv("outputs/parametre_deneyi.csv", index=False)     # tabloyu outputs klasörüne CSV olarak kaydeder
+    return tablo                             # tabloyu geri verir
+
+print(parametre_deneyi())                    # deneyi çalıştırır ve tabloyu ekranda gösterir
+
 arayuz = gr.Interface(                      # Gradio arayüzünü oluşturur (girdi kutuları + fonksiyon + çıktı kutusu)
     fn=tahmin_et,                           # kullanıcı "Submit"e basınca çalışacak fonksiyon
     inputs=[                                # girdi bileşenleri: 4 kaydırıcı, sırası tahmin_et'in parametre sırasıyla aynı
